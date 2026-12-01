@@ -1,185 +1,226 @@
-/* Plan de contenidos del gabinete (SIMULADO), basado en el plan de comunicación del Equipo C6.
-   Objetivos, plataformas, medición y fuentes proceden del plan; las piezas son ejemplos
-   de publicaciones coherentes con él.
-   Cada pieza: { id, tipo, red, titulo, resumen, pilar, fecha, formato, cuerpo: [párrafos], etiquetas: [] } */
-window.SITE.contenidos = {
-  intro: "Hablamos de videojuegos, apuestas online y redes sociales con adolescentes y con sus madres y padres: con rigor, sin alarmismo y sin culpar a nadie.",
+/* Blog del gabinete (SIMULADO). Los artículos siguen el plan de contenidos del Equipo C6:
+   mismas temáticas (categorías) y cada uno se difunde en los formatos de cada red.
+   Artículo: { id, titulo, categoria, autor (id de SITE.equipo), fecha "AAAA-MM-DD", lectura,
+               resumen, publico, icono, imagen?, cuerpo: [bloques], difusion: [], fuentes: [] }
+   Bloques del cuerpo: { h: "subtítulo" } | { p: "párrafo" } | { lista: ["..."] } | { cita: "..." } | { consejo: "..." } */
+window.SITE.blog = {
+  intro: "Artículos para adolescentes, madres, padres y profesionales sobre videojuegos, apuestas, redes sociales y consumo de sustancias: con rigor, sin alarmismo y sin culpar a nadie.",
 
-  objetivos: [
-    {
-      nombre: "Notoriedad",
-      texto: "Aumentar el conocimiento del gabinete entre la población joven y adulta de nuestro entorno a través de Facebook, Instagram y TikTok.",
-      medicion: "visitas a la web (Google Analytics) y nuevos seguidores en Instagram y TikTok (estadísticas de cada red)."
-    },
-    {
-      nombre: "Repetición",
-      texto: "Fortalecer la relación de confianza con las personas atendidas tras la primera cita, mostrando cercanía y cuidado.",
-      medicion: "porcentaje de pacientes que reservan una segunda sesión, pacientes activos cada mes y abandonos tras la segunda sesión, según la agenda del gabinete."
-    },
-    {
-      nombre: "Recomendación",
-      texto: "Aumentar la visibilidad y la reputación del gabinete gracias a las recomendaciones voluntarias de las personas atendidas, facilitando que compartan su experiencia.",
-      medicion: "número de valoraciones en Google y su puntuación media, y nuevos pacientes que llegan recomendados (preguntamos a cada persona cómo nos conoció)."
-    }
+  categorias: [
+    { id: "apuestas", nombre: "Apuestas online", icono: "dado", tono: 18 },
+    { id: "videojuegos", nombre: "Videojuegos", icono: "pantalla", tono: 205 },
+    { id: "redes", nombre: "Redes sociales", icono: "chat", tono: 280 },
+    { id: "sustancias", nombre: "Sustancias", icono: "hoja", tono: 95 },
+    { id: "familias", nombre: "Familias", icono: "familia", tono: 165 },
+    { id: "gabinete", nombre: "El gabinete por dentro", icono: "corazon", tono: 340 }
   ],
 
-  plataformas: [
+  articulos: [
     {
-      nombre: "Web",
-      publico: "Padres y profesionales a los que se deriva.",
-      accion: "Pedir cita y descargar o leer alguna noticia o guía importante para entender mejor las adicciones.",
-      sinergias: "Las redes sociales llevan escrita la página web y la ficha de Google lleva directamente a ella.",
-      objetivo: "Captación de pacientes, credibilidad y posicionamiento en buscadores."
-    },
-    {
-      nombre: "Instagram",
-      publico: "Adolescentes y padres.",
-      accion: "Interactuar con los reels y las noticias, escribirnos por mensaje si tienen dudas y apuntarse a los talleres gratuitos para padres.",
-      sinergias: "En los reels está escrita la web; parte del contenido procede de Facebook.",
-      objetivo: "Generar profesionalidad y confianza."
-    },
-    {
-      nombre: "TikTok",
-      publico: "Adolescentes.",
-      accion: "Ver y sentirse identificados con situaciones de apuestas, videojuegos y redes sociales.",
-      sinergias: "Los vídeos llevan escrita la web.",
-      objetivo: "Prevención y promoción de buenos hábitos digitales."
-    },
-    {
-      nombre: "Facebook",
-      publico: "Padres.",
-      accion: "Unirse a grupos donde se informa sobre talleres y se dan técnicas de comunicación parental.",
-      sinergias: "Algunos vídeos se suben también a Instagram y llevan escrita la web.",
-      objetivo: "Compartir experiencias entre padres para que vean que no son los únicos, y promover una buena parentalidad y educación digital."
-    },
-    {
-      nombre: "Google para empresas",
-      publico: "Padres.",
-      accion: "Llamar a consulta, ver dónde está la clínica y leer o dejar reseñas.",
-      sinergias: "Desde la ficha se llega a la página web y a la reserva de cita.",
-      objetivo: "Captación y reputación de la clínica a través de las reseñas."
-    }
-  ],
-
-  pilares: ["Apuestas online", "Videojuegos", "Redes sociales", "Familias", "El gabinete por dentro"],
-
-  piezas: [
-    {
-      id: "c1", tipo: "Vídeo corto", red: "TikTok", pilar: "Apuestas online", fecha: "2026-11-03", formato: "Vídeo de 40 s",
-      titulo: "«Solo es la Fantasy»: cuando apostar deja de ser un juego",
-      resumen: "Sigues toda la Liga, juegas a la Fantasy con dinero y de vez en cuando apuestas en el móvil. ¿Dónde está el límite?",
+      id: "fantasy-apuestas",
+      titulo: "«Solo es la Fantasy»: cuándo apostar deja de ser un juego",
+      categoria: "apuestas", autor: "jose-siles", fecha: "2026-11-28", lectura: 5,
+      publico: "Adolescentes y familias",
+      resumen: "Sigues toda la Liga, juegas a la Fantasy con dinero y de vez en cuando apuestas desde el móvil. Te contamos qué señales indican que el juego ya no es solo un juego.",
       cuerpo: [
-        "Apostar entre amigos puede parecer parte del fútbol, pero hay señales que conviene mirar: apostar más de lo que pensabas, intentar recuperar lo perdido o esconderlo en casa.",
-        "La publicidad y lo que hacen los amigos normalizan el juego online. Que lo haga todo el mundo no significa que no te esté pasando factura.",
-        "Si te suena, no estás haciendo «algo malo»: te está pasando algo que tiene solución. Escríbenos."
+        { p: "Las apuestas deportivas se han colado en la forma de vivir el fútbol. Están en la publicidad, en las camisetas, en los grupos de WhatsApp y en las ligas fantasy con dinero. Por eso muchas veces no se perciben como un riesgo." },
+        { p: "Una revisión reciente sobre apuestas deportivas señala que la publicidad y la influencia de los iguales normalizan el juego online entre los jóvenes, sobre todo entre los chicos (Snaychuk et al., 2026)." },
+        { h: "Señales de que algo está cambiando" },
+        { lista: [
+          "Apuestas más dinero o más a menudo de lo que pensabas.",
+          "Intentas recuperar lo que has perdido con otra apuesta.",
+          "Lo escondes en casa, mientes sobre el dinero o pides prestado.",
+          "Te pones de mal humor si no puedes apostar o seguir el resultado.",
+          "Dejas de disfrutar del partido si no hay dinero en juego."
+        ] },
+        { cita: "Que lo haga todo tu grupo no significa que no te esté pasando factura." },
+        { h: "Qué puedes hacer hoy" },
+        { lista: [
+          "Quita las tarjetas asociadas a las apps y activa los límites de depósito.",
+          "Pide la autoprohibición en el Registro General de Interdicciones de Acceso al Juego (RGIAJ).",
+          "Cuéntaselo a alguien de confianza. Hablarlo quita mucho peso."
+        ] },
+        { consejo: "Si te reconoces en varias señales, no estás haciendo «algo malo»: te está pasando algo que tiene tratamiento. Una primera consulta sirve para valorarlo sin compromiso." }
       ],
-      etiquetas: ["#apuestas", "#fantasy", "#adolescentes"]
+      difusion: ["Vídeo corto en TikTok", "Reel en Instagram", "Ficha de Google: enlace al artículo"],
+      fuentes: ["Snaychuk, L., Vieira, J., Picco, C., y Kim, H. S. (2026). Beyond the bet: An updated scoping review on sports gambling. Canadian Journal of Addiction, 17(3), 6-32."]
     },
     {
-      id: "c2", tipo: "Reel", red: "Instagram", pilar: "Videojuegos", fecha: "2026-11-06", formato: "Reel de 45 s",
-      titulo: "Videojuegos y notas: lo que dice la evidencia (sin alarmismo)",
-      resumen: "Un metaanálisis de 2026 encuentra una relación pequeña entre uso problemático de videojuegos y rendimiento académico. Te contamos cómo leerlo.",
-      cuerpo: [
-        "En adolescentes, un mayor riesgo de uso problemático de videojuegos se asocia con un rendimiento académico algo menor, aunque el efecto es pequeño.",
-        "Es una asociación: no demuestra que los videojuegos causen peores notas. Los autores señalan que la relación puede ir en ambos sentidos.",
-        "Conclusión práctica: mejor observar y hablar que prohibir por miedo.",
-        "Fuente: Paterna, Alcaraz-Ibáñez, Diaz-Carrasco y Griffiths (2026), Educational Research Review, 53, 100835."
-      ],
-      etiquetas: ["#videojuegos", "#evidencia", "#familias"]
-    },
-    {
-      id: "c3", tipo: "Vídeo corto", red: "TikTok", pilar: "Redes sociales", fecha: "2026-11-10", formato: "Vídeo de 30 s",
-      titulo: "¿Cuántas horas llevas hoy? Señales de que las redes te están ganando",
-      resumen: "No es cuestión de minutos exactos, sino de lo que dejas de hacer por estar conectado.",
-      cuerpo: [
-        "Según el Observatorio Español de las Drogas y las Adicciones (2025), el 15,3 % de los estudiantes de 14 a 18 años presenta un posible uso problemático de las redes sociales.",
-        "Señales: te cuesta parar, dejas de quedar o de hacer deporte, y te pones de mal humor cuando no puedes conectarte.",
-        "Prueba una tarde sin notificaciones y observa cómo te sientes. Si te cuesta mucho, cuéntaselo a alguien."
-      ],
-      etiquetas: ["#redessociales", "#hábitosdigitales"]
-    },
-    {
-      id: "c4", tipo: "Publicación", red: "Facebook", pilar: "Familias", fecha: "2026-11-13", formato: "Texto + imagen",
+      id: "cargo-1000-euros",
       titulo: "Un cargo de 1.000 € en la cuenta: qué hacer (y qué no) si sospechas de tu hijo",
-      resumen: "Antes de la bronca, respira. Cómo abrir una conversación que no acabe en portazo.",
+      categoria: "familias", autor: "laura-sampedro", fecha: "2026-11-24", lectura: 6,
+      publico: "Madres y padres",
+      resumen: "Descubrir un gasto que nadie reconoce asusta y enfada. Antes de la bronca, respira: así puedes abrir una conversación que no acabe en portazo.",
       cuerpo: [
-        "Descubrir un gasto que nadie reconoce asusta y enfada. Es normal. Pero empezar con acusaciones suele cerrar la conversación.",
-        "Describe lo que has visto sin juzgar, pregunta y escucha. «Mano dura» sin entender qué está pasando rara vez funciona.",
-        "No es un fallo vuestro como padres, y no sois los únicos. Pedir ayuda profesional a tiempo es cuidar de toda la familia."
+        { p: "Es una de las situaciones que más escuchamos en consulta: aparece un cargo en la cuenta, el hijo dice que no ha sido y la casa se convierte en un campo de batalla. Sentir miedo y rabia es normal." },
+        { h: "Lo que no suele funcionar" },
+        { lista: [
+          "Empezar con acusaciones o con un interrogatorio.",
+          "Castigos muy duros decididos en caliente.",
+          "Comparar con otros hijos o con los hijos de los amigos."
+        ] },
+        { h: "Lo que sí ayuda" },
+        { lista: [
+          "Elegir un momento tranquilo y describir lo que habéis visto, sin juzgar.",
+          "Preguntar y escuchar más de lo que habláis.",
+          "Acordar juntos medidas concretas: sin tarjetas en el móvil, límites de gasto, control parental pactado.",
+          "Mantener el mismo mensaje entre los dos adultos."
+        ] },
+        { cita: "La mano dura sin entender qué está pasando rara vez funciona. Entender primero, poner límites después." },
+        { p: "Desde las terapias contextuales trabajamos también con lo que sentís vosotros: la culpa, la vergüenza ante los demás o el cansancio. Cuidaros es parte del tratamiento de vuestro hijo." },
+        { consejo: "No es un fallo vuestro como padres y no sois los únicos. Si queréis, podéis venir primero solos a una sesión de orientación familiar." }
       ],
-      etiquetas: ["#familias", "#apuestas", "#comunicación"]
+      difusion: ["Publicación en Facebook", "Grupo de familias en Facebook", "Carrusel en Instagram"],
+      fuentes: []
     },
     {
-      id: "c5", tipo: "Grupo", red: "Facebook", pilar: "Familias", fecha: "2026-11-17", formato: "Grupo privado",
-      titulo: "Madres y padres en la era digital: no sois los únicos",
-      resumen: "Un grupo para compartir experiencias, enterarse de los talleres y aprender técnicas de comunicación parental.",
+      id: "videojuegos-notas",
+      titulo: "Videojuegos y notas: lo que dice la evidencia, sin alarmismo",
+      categoria: "videojuegos", autor: "jesus-sierra", fecha: "2026-11-19", lectura: 4,
+      publico: "Familias y centros educativos",
+      resumen: "Un metaanálisis de 2026 encuentra una relación pequeña entre el uso problemático de videojuegos y el rendimiento académico. Te explicamos cómo leer ese dato.",
       cuerpo: [
-        "Cada semana compartimos una pauta práctica de comunicación con adolescentes y resolvemos dudas.",
-        "Aquí se anuncian primero los talleres gratuitos para familias.",
-        "Normas del grupo: respeto, confidencialidad y nada de juzgar la forma de educar de otras familias."
+        { p: "«Desde que juega tanto, ha bajado las notas». Es una frase muy habitual en las familias que nos escriben. ¿Qué dice la investigación?" },
+        { h: "El dato" },
+        { p: "Un metaanálisis publicado en 2026 encontró que, en adolescentes, un mayor riesgo de uso problemático de videojuegos se asocia con un rendimiento académico algo menor, aunque el efecto es pequeño (Paterna et al., 2026)." },
+        { h: "Cómo leerlo" },
+        { lista: [
+          "Es una asociación: no demuestra que los videojuegos causen peores notas.",
+          "La relación puede ir en ambos sentidos: quien tiene dificultades en clase puede refugiarse más en el juego.",
+          "Lo importante no son las horas exactas, sino lo que el juego desplaza: sueño, estudio, deporte o amigos."
+        ] },
+        { cita: "Mejor observar y hablar que prohibir por miedo." },
+        { h: "Ideas para casa" },
+        { lista: [
+          "Interesaos por el juego: preguntad a qué juega, con quién y qué le gusta.",
+          "Pactad horarios y un lugar común para la consola, sobre todo por la noche.",
+          "Ofreced alternativas de ocio que le apetezcan de verdad."
+        ] },
+        { consejo: "Si el juego ocupa casi todo su tiempo libre o hay discusiones diarias por él, conviene una valoración profesional." }
       ],
-      etiquetas: ["#parentalidad", "#educacióndigital"]
+      difusion: ["Reel en Instagram", "Charla para centros educativos (Ponencias y talleres)"],
+      fuentes: ["Paterna, A., Alcaraz-Ibáñez, M., Diaz-Carrasco, A. F., y Griffiths, M. D. (2026). Problematic videogame use and academic achievement: A systematic review and meta-analysis. Educational Research Review, 53, 100835."]
     },
     {
-      id: "c6", tipo: "Carrusel", red: "Instagram", pilar: "Familias", fecha: "2026-11-20", formato: "6 diapositivas",
-      titulo: "Taller gratuito para padres: pantallas en casa sin guerras",
-      resumen: "Sábado por la mañana en el gabinete. Plazas limitadas: escríbenos por mensaje para apuntarte.",
+      id: "redes-horas",
+      titulo: "¿Cuántas horas llevas hoy? Señales de que las redes te están ganando",
+      categoria: "redes", autor: "laura-sanchez-beato", fecha: "2026-11-14", lectura: 4,
+      publico: "Adolescentes",
+      resumen: "No es cuestión de minutos exactos, sino de lo que dejas de hacer por estar conectado. Un pequeño test y tres retos para esta semana.",
       cuerpo: [
-        "Qué veremos: por qué se mantiene una conducta adictiva, cómo pactar normas y cómo acercarte a tu hijo o hija sin sermones.",
-        "Lo imparte nuestro equipo de psicólogos especializados en adicciones en adolescentes.",
-        "Toda la información y la reserva, en la web."
+        { p: "Según el Observatorio Español de las Drogas y las Adicciones, el 15,3 % de los estudiantes de 14 a 18 años presenta un posible uso problemático de las redes sociales (OEDA, 2025)." },
+        { h: "Hazte estas preguntas" },
+        { lista: [
+          "¿Abres las redes sin darte cuenta, nada más despertarte?",
+          "¿Te cuesta parar aunque te lo hayas propuesto?",
+          "¿Has dejado de quedar, de entrenar o de dormir bien por estar conectado?",
+          "¿Te sientes peor contigo después de un rato en redes?"
+        ] },
+        { h: "Tres retos para esta semana" },
+        { lista: [
+          "Una tarde sin notificaciones. Observa cómo te sientes.",
+          "El móvil fuera de la habitación por la noche.",
+          "Deja de seguir las cuentas que te hacen sentir mal."
+        ] },
+        { cita: "Si te cuesta mucho, no es falta de fuerza de voluntad: las apps están diseñadas para engancharte." },
+        { consejo: "Si te reconoces en varias preguntas, cuéntaselo a alguien de confianza o escríbenos." }
       ],
-      etiquetas: ["#taller", "#familias", "#pantallas"]
+      difusion: ["Vídeo corto en TikTok", "Historia con encuesta en Instagram"],
+      fuentes: ["Observatorio Español de las Drogas y las Adicciones. (2025). Informe sobre adicciones comportamentales y otros trastornos adictivos 2025: Resumen ejecutivo. Ministerio de Sanidad."]
     },
     {
-      id: "c7", tipo: "Guía", red: "Web", pilar: "Familias", fecha: "2026-11-24", formato: "Lectura de 6 min",
+      id: "que-es-adiccion",
       titulo: "¿Qué es una adicción y por qué se mantiene? Guía para familias",
-      resumen: "Una explicación clara para entender qué le pasa a tu hijo o hija y qué medidas educativas ayudan.",
+      categoria: "familias", autor: "laura-sanchez-beato", fecha: "2026-11-10", lectura: 7,
+      publico: "Madres, padres y profesionales que derivan",
+      resumen: "Una explicación clara para entender qué le pasa a tu hijo o hija, por qué le cuesta tanto parar y qué medidas educativas ayudan de verdad.",
       cuerpo: [
-        "Hablamos de adicción cuando hay pérdida de control, la conducta ocupa cada vez más espacio y continúa a pesar de sus consecuencias.",
-        "Se mantiene porque a corto plazo alivia o entretiene, aunque a largo plazo traiga problemas. Entender esa función es el primer paso para cambiarla.",
-        "También existen dependencias sin sustancia: videojuegos, apuestas, redes sociales o compras.",
-        "Qué ayuda en casa: normas claras y pactadas, alternativas de ocio, coherencia entre los adultos y una comunicación que no humille."
+        { h: "Cuándo hablamos de adicción" },
+        { p: "Hablamos de adicción cuando hay pérdida de control, la conducta ocupa cada vez más espacio y continúa a pesar de sus consecuencias. Puede haber sustancia (alcohol, cannabis, nicotina) o no (videojuegos, apuestas, redes sociales, compras)." },
+        { h: "Por qué se mantiene" },
+        { p: "A corto plazo, la conducta alivia, entretiene o conecta con los amigos. A largo plazo trae problemas. Desde la terapia cognitivo-conductual buscamos entender esa función: qué consigue el adolescente con la conducta y cómo puede conseguirlo de otra forma." },
+        { h: "Qué ayuda en casa" },
+        { lista: [
+          "Normas claras, pocas y pactadas.",
+          "Coherencia entre los adultos.",
+          "Alternativas de ocio que refuercen otras partes de su vida.",
+          "Una comunicación que no humille ni etiquete."
+        ] },
+        { cita: "Una adicción no define a tu hijo. Es un problema que tiene, no lo que es." },
+        { consejo: "¿Quieres una versión para imprimir? Pídela en consulta o en nuestros talleres para familias." }
       ],
-      etiquetas: ["#guía", "#adicciones", "#familias"]
+      difusion: ["Guía descargable en la web", "Grupo de familias en Facebook"],
+      fuentes: []
     },
     {
-      id: "c8", tipo: "Artículo", red: "Web", pilar: "Apuestas online", fecha: "2026-11-27", formato: "Lectura de 4 min",
-      titulo: "Apuestas deportivas en jóvenes: qué sabemos hoy",
-      resumen: "Resumen divulgativo de una revisión reciente sobre apuestas deportivas, pensado para familias y profesionales que derivan.",
+      id: "vapeo-cannabis",
+      titulo: "Vapeo y cannabis en adolescentes: mitos que conviene desmontar",
+      categoria: "sustancias", autor: "jose-siles", fecha: "2026-11-05", lectura: 5,
+      publico: "Adolescentes y familias",
+      resumen: "«Es solo vapor», «es natural», «todo el mundo lo hace». Repasamos las frases que más escuchamos en consulta y qué hay detrás de cada una.",
       cuerpo: [
-        "Las apuestas deportivas online han crecido entre los jóvenes, sobre todo entre los chicos, impulsadas por la publicidad y por el grupo de iguales.",
-        "La evidencia sobre qué intervenciones funcionan mejor en apuestas deportivas todavía es limitada, por lo que evaluamos cada caso con detalle.",
-        "Fuente: Snaychuk, Vieira, Picco y Kim (2026). Beyond the bet: An updated scoping review on sports gambling. Canadian Journal of Addiction, 17(3), 6-32."
+        { p: "El vapeo y el cannabis aparecen a menudo juntos en la adolescencia, en el mismo grupo y los mismos planes. Muchas veces se consumen con ideas equivocadas sobre sus riesgos." },
+        { h: "«Es solo vapor»" },
+        { p: "La mayoría de los vapeadores llevan nicotina, una sustancia muy adictiva, y otros compuestos que se inhalan. Que no huela a tabaco no significa que no tenga efectos." },
+        { h: "«Es natural, no puede ser malo»" },
+        { p: "Que algo venga de una planta no lo hace inocuo. En la adolescencia el cerebro sigue madurando, y el consumo frecuente de cannabis puede afectar a la memoria, la motivación y el estado de ánimo." },
+        { h: "«Todo el mundo lo hace»" },
+        { p: "Solemos sobreestimar cuánta gente consume. Muchos adolescentes no lo hacen, aunque se note menos." },
+        { h: "Señales para las familias" },
+        { lista: [
+          "Cambios bruscos de amigos, horarios o rendimiento.",
+          "Apatía, irritabilidad o aislamiento.",
+          "Gastos que no cuadran."
+        ] },
+        { consejo: "Si te preocupa, habla sin sermones: pregunta qué le aporta y escucha. Nosotros os ayudamos a preparar esa conversación." }
       ],
-      etiquetas: ["#apuestasdeportivas", "#evidencia"]
+      difusion: ["Vídeo corto en TikTok", "Carrusel en Instagram"],
+      fuentes: []
     },
     {
-      id: "c9", tipo: "Reel", red: "Instagram", pilar: "El gabinete por dentro", fecha: "2026-12-01", formato: "Reel de 30 s",
-      titulo: "Así es una primera cita en Corts",
-      resumen: "Qué pasa cuando venís por primera vez: escuchamos al adolescente y a la familia, sin juicios.",
+      id: "primera-cita",
+      titulo: "Así es una primera cita en el gabinete",
+      categoria: "gabinete", autor: "laura-sampedro", fecha: "2026-10-30", lectura: 3,
+      publico: "Familias que se plantean pedir ayuda",
+      imagen: "assets/gabinete/amueblada-despacho-a.jpg",
+      resumen: "Qué pasa cuando venís por primera vez, cuánto dura y qué podéis esperar. Sin juicios y sin compromiso.",
       cuerpo: [
-        "En la primera sesión recogemos la historia, resolvemos dudas y acordamos objetivos con el adolescente y con sus padres.",
-        "Después de la primera cita seguimos en contacto: nos importa cómo estáis entre sesiones.",
-        "Todo lo que se cuenta en consulta está protegido por el secreto profesional."
+        { p: "Dar el paso cuesta. Por eso queremos que sepáis exactamente qué vais a encontrar." },
+        { h: "Paso a paso" },
+        { lista: [
+          "Os recibimos en la sala de espera, a pie de calle, en la Avinguda de les Corts Valencianes.",
+          "Hablamos primero con la familia y después con el adolescente a solas, si está de acuerdo.",
+          "Recogemos la historia, resolvemos dudas y acordamos los primeros objetivos.",
+          "La sesión dura unos 60 minutos."
+        ] },
+        { h: "Después de la primera cita" },
+        { p: "Seguimos en contacto: os enviamos un resumen de los acuerdos y estamos disponibles para dudas entre sesiones. Todo lo que se cuenta en consulta está protegido por el secreto profesional." },
+        { consejo: "Si vuestro hijo no quiere venir, podéis empezar vosotros. Es más habitual de lo que parece." }
       ],
-      etiquetas: ["#primeracita", "#psicología"]
+      difusion: ["Reel en Instagram", "Ficha de Google: publicación"],
+      fuentes: []
     },
     {
-      id: "c10", tipo: "Publicación", red: "Google para empresas", pilar: "El gabinete por dentro", fecha: "2026-12-04", formato: "Novedad en la ficha",
-      titulo: "Dónde estamos, cómo pedir cita y cómo dejarnos tu opinión",
-      resumen: "Si nuestra ayuda te ha servido, tu reseña puede animar a otra familia a dar el paso.",
+      id: "taller-pantallas",
+      titulo: "Taller gratuito para familias: pantallas en casa sin guerras",
+      categoria: "gabinete", autor: "jesus-sierra", fecha: "2026-10-24", lectura: 2,
+      publico: "Madres y padres",
+      imagen: "assets/gabinete/amueblada-sala-2.jpg",
+      resumen: "Un sábado al mes abrimos el gabinete para familias con hijos adolescentes. Plazas limitadas.",
       cuerpo: [
-        "Desde la ficha de Google puedes llamarnos, ver cómo llegar y reservar cita en la web.",
-        "Las reseñas son voluntarias y pueden ser anónimas: basta con contar cómo fue el trato."
+        { p: "Muchas familias nos cuentan que las pantallas son la principal fuente de discusiones en casa. Por eso organizamos este taller práctico." },
+        { h: "Qué veremos" },
+        { lista: [
+          "Por qué se mantiene una conducta adictiva.",
+          "Cómo pactar normas que se cumplan.",
+          "Cómo acercarte a tu hijo o hija sin sermones.",
+          "Espacio para dudas y experiencias entre familias."
+        ] },
+        { p: "Lo imparte nuestro equipo de psicólogos especializados en adicciones en adolescentes. Puedes apuntarte desde Pedir cita o escribirnos por Instagram." },
+        { consejo: "No hace falta que tu hijo tenga un problema: el taller también es preventivo." }
       ],
-      etiquetas: ["#reseñas", "#valència"]
+      difusion: ["Grupo de familias en Facebook", "Carrusel en Instagram", "Web: sección Ponencias y talleres"],
+      fuentes: []
     }
-  ],
-
-  fuentes: [
-    "Observatorio Español de las Drogas y las Adicciones. (2025). Informe sobre adicciones comportamentales y otros trastornos adictivos 2025: Resumen ejecutivo. Ministerio de Sanidad.",
-    "Paterna, A., Alcaraz-Ibáñez, M., Diaz-Carrasco, A. F., y Griffiths, M. D. (2026). Problematic videogame use and academic achievement: A systematic review and meta-analysis. Educational Research Review, 53, 100835.",
-    "Snaychuk, L., Vieira, J., Picco, C., y Kim, H. S. (2026). Beyond the bet: An updated scoping review on sports gambling. Canadian Journal of Addiction, 17(3), 6-32."
   ]
 };

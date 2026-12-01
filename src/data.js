@@ -20,7 +20,7 @@
       { id: "gabinete", etiqueta: "Gabinete" },
       { id: "tratamientos", etiqueta: "Intervenciones y tratamientos" },
       { id: "ponencias-talleres", etiqueta: "Ponencias y talleres" },
-      { id: "contenidos", etiqueta: "Contenidos" },
+      { id: "blog", etiqueta: "Blog" },
       { id: "contacto", etiqueta: "Contacto" },
       { id: "pedir-cita", etiqueta: "Pedir cita", destacado: true }
     ],
@@ -44,9 +44,9 @@
       ],
       mapaEmbed: "https://www.openstreetmap.org/export/embed.html?bbox=-0.4135%2C39.4905%2C-0.3935%2C39.5005&layer=mapnik&marker=39.4955%2C-0.4035",
       redes: [
-        { red: "Instagram", usuario: "@adiccionescorts", url: "#/contenidos" },
-        { red: "TikTok", usuario: "@adiccionescorts", url: "#/contenidos" },
-        { red: "LinkedIn", usuario: "Psicología de adicciones Corts", url: "#/contenidos" }
+        { red: "Instagram", usuario: "@adiccionescorts", url: "#/blog" },
+        { red: "TikTok", usuario: "@adiccionescorts", url: "#/blog" },
+        { red: "LinkedIn", usuario: "Psicología de adicciones Corts", url: "#/blog" }
       ]
     },
 
