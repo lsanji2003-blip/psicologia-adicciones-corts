@@ -294,39 +294,39 @@
     );
   }
 
-  /* ---------- Avance de contenidos ---------- */
+  /* ---------- Avance del blog ---------- */
   function Contenidos() {
-    const c = SITE.contenidos || {};
-    const piezas = (c.piezas || []).slice(0, 3);
+    const U = window.UI;
+    const piezas = U.blogRecientes ? U.blogRecientes(3) : [];
     if (!piezas.length) return null;
     return (
       <section className="seccion seccion--alt">
         <div className="contenedor">
           <TituloSeccion
-            sobretitulo="Contenidos"
-            titulo="Aprende con lo que compartimos"
-            texto={c.intro}
+            sobretitulo="Blog"
+            titulo="Lo último del blog"
+            texto={(SITE.blog && SITE.blog.intro) || ""}
           />
           <div className="rejilla rejilla--3">
             {piezas.map((p, i) => (
               <Reveal key={p.id} retraso={i * 120}>
-                <a href="#/contenidos" className="tarjeta tarjeta--elevable inicio-pieza">
+                <a href={U.blogEnlace(p.id)} className="tarjeta tarjeta--elevable inicio-pieza">
                   <span className="inicio-pieza__meta">
-                    <span className="pildora">{p.tipo}</span>
-                    {p.red && <span className="pildora pildora--acento">{p.red}</span>}
+                    <span className="pildora">{U.blogCategoria(p.categoria).nombre}</span>
+                    <span className="pildora pildora--acento">{p.lectura} min</span>
                   </span>
                   <h3>{p.titulo}</h3>
                   <p className="texto-suave">{p.resumen}</p>
                   <span className="inicio-pieza__pie">
                     <span>{formatearFecha(p.fecha)}</span>
-                    <span className="inicio-pieza__leer">Leer más <Icono nombre="flecha" tam={16} /></span>
+                    <span className="inicio-pieza__leer">Leer artículo <Icono nombre="flecha" tam={16} /></span>
                   </span>
                 </a>
               </Reveal>
             ))}
           </div>
           <Reveal className="inicio-seccion__pie">
-            <Boton a="#/contenidos" variante="secundario">Ver todos los contenidos</Boton>
+            <Boton a="#/blog" variante="secundario">Ir al blog</Boton>
           </Reveal>
         </div>
       </section>

@@ -1,431 +1,271 @@
+/* Blog: listado de artículos (#/blog) y artículo individual (#/blog?articulo=<id>).
+   Datos en SITE.blog (src/contenidos-data.js). */
 (function () {
-  const { useState, useEffect, useRef } = React;
-  const { Reveal, Boton, PageHero, TituloSeccion, BandaCita, Icono } = window.UI;
+  const { useState, useEffect } = React;
+  const { Reveal, Boton, PageHero, BandaCita, Icono } = window.UI;
   const SITE = window.SITE;
 
-  /* ---------- Utilidades (toleran datos ausentes o con otra forma) ---------- */
-  function texto(v) {
-    return v === undefined || v === null ? "" : String(v).trim();
+  const B = SITE.blog || { categorias: [], articulos: [] };
+  const CATS = B.categorias || [];
+  const ARTS = (B.articulos || []).slice().sort((a, b) => (a.fecha < b.fecha ? 1 : -1));
+
+  function categoria(id) { return CATS.find((c) => c.id === id) || { id, nombre: id, icono: "libro", tono: 165 }; }
+  function autor(id) { return (SITE.equipo || []).find((m) => m.id === id) || null; }
+  function fecha(f, corta) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(f || "");
+    if (!m) return f || "";
+    return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString("es-ES", { day: "numeric", month: corta ? "short" : "long", year: "numeric" });
   }
+  function sinTildes(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
+  function enlace(id) { return "#/blog?articulo=" + encodeURIComponent(id); }
 
-  function aLista(v, separador) {
-    if (Array.isArray(v)) return v.map(texto).filter(Boolean);
-    const t = texto(v);
-    return t ? (separador ? t.split(separador).filter(Boolean) : [t]) : [];
+  function leerArticulo() {
+    const q = (window.location.hash.split("?")[1] || "");
+    const m = /(?:^|&)articulo=([^&]+)/.exec(q);
+    return m ? decodeURIComponent(m[1]) : null;
   }
-
-  function normalizar(p, i) {
-    const pieza = p || {};
-    return {
-      clave: pieza.id !== undefined && pieza.id !== null ? String(pieza.id) : "pieza-" + i,
-      orden: i,
-      tipo: texto(pieza.tipo),
-      red: texto(pieza.red),
-      pilar: texto(pieza.pilar),
-      titulo: texto(pieza.titulo) || "Sin título",
-      resumen: texto(pieza.resumen),
-      fecha: texto(pieza.fecha),
-      formato: texto(pieza.formato),
-      cuerpo: aLista(pieza.cuerpo),
-      etiquetas: aLista(pieza.etiquetas, /[\s,]+/)
-    };
-  }
-
-  function unicos(lista) {
-    const salida = [];
-    lista.forEach((x) => { if (x && salida.indexOf(x) === -1) salida.push(x); });
-    return salida;
-  }
-
-  /* "2026-11-03" -> "3 de noviembre de 2026". Si no se puede interpretar, devuelve el texto tal cual. */
-  function formatearFecha(f) {
-    if (!f) return "";
-    const m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(f);
-    const d = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(f);
-    if (isNaN(d.getTime())) return f;
-    return d.toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" });
-  }
-
-  function marcaTiempo(f) {
-    if (!f) return null;
-    const m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(f);
-    const d = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(f);
-    return isNaN(d.getTime()) ? null : d.getTime();
-  }
-
-  /* Tono (0-359) estable a partir de un texto, para colorear cada red sin fijar valores */
-  function tonoDe(t) {
-    const s = texto(t).toLowerCase();
-    if (!s) return 165;
-    let h = 0;
-    for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360;
-    return h;
-  }
-
-  function iconoDe(tipo) {
-    const t = texto(tipo).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-    if (/video|reel|directo|live/.test(t)) return "pantalla";
-    if (/articulo|blog|lectura|texto/.test(t)) return "libro";
-    if (/podcast|audio|charla/.test(t)) return "microfono";
-    if (/infograf|carrusel|imagen|cartel/.test(t)) return "objetivo";
-    return "chat";
-  }
-
-  function datosRed(red) {
-    if (!red) return null;
-    const redes = (SITE.contacto && SITE.contacto.redes) || [];
-    return redes.find((r) => texto(r.red).toLowerCase() === red.toLowerCase()) || null;
-  }
-
-  function inicialesCentro() {
-    const n = texto(SITE.nombreCorto) || texto(SITE.nombre) || "C";
-    return n.split(/\s+/).map((w) => w.charAt(0)).join("").slice(0, 2).toUpperCase();
-  }
-
-  /* ---------- Vista ampliada ---------- */
-  function Visor({ pieza, anterior, siguiente, onCerrar, onIr }) {
-    const botonCerrar = useRef(null);
-    const caja = useRef(null);
-    const red = datosRed(pieza.red);
-
+  function useArticulo() {
+    const [id, setId] = useState(leerArticulo());
     useEffect(() => {
-      const previo = document.activeElement;
-      const overflow = document.body.style.overflow;
-      document.body.style.overflow = "hidden";
-      if (botonCerrar.current) botonCerrar.current.focus();
-      return () => {
-        document.body.style.overflow = overflow;
-        if (previo && previo.focus) previo.focus();
-      };
+      const f = () => { setId(leerArticulo()); window.scrollTo({ top: 0, behavior: "instant" }); };
+      window.addEventListener("hashchange", f);
+      return () => window.removeEventListener("hashchange", f);
     }, []);
+    return id;
+  }
 
-    useEffect(() => {
-      function alTeclear(e) {
-        if (e.key === "Escape") { onCerrar(); return; }
-        if (e.key === "ArrowLeft" && anterior) { onIr(anterior); return; }
-        if (e.key === "ArrowRight" && siguiente) { onIr(siguiente); return; }
-        if (e.key === "Tab" && caja.current) {
-          const foco = caja.current.querySelectorAll("button, a[href], [tabindex]:not([tabindex='-1'])");
-          if (!foco.length) return;
-          const primero = foco[0];
-          const ultimo = foco[foco.length - 1];
-          if (e.shiftKey && document.activeElement === primero) { e.preventDefault(); ultimo.focus(); }
-          else if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primero.focus(); }
-        }
-      }
-      document.addEventListener("keydown", alTeclear);
-      return () => document.removeEventListener("keydown", alTeclear);
-    }, [anterior, siguiente, onCerrar, onIr]);
-
-    const fecha = formatearFecha(pieza.fecha);
-
+  /* ---------- Piezas visuales ---------- */
+  function Portada({ art, grande }) {
+    const c = categoria(art.categoria);
     return (
-      <div className="cont-visor" onMouseDown={(e) => { if (e.target === e.currentTarget) onCerrar(); }}>
-        <div className="cont-visor__caja" role="dialog" aria-modal="true" aria-labelledby="cont-visor-titulo" ref={caja}>
-          <button type="button" className="cont-visor__cerrar" ref={botonCerrar} onClick={onCerrar} aria-label="Cerrar vista ampliada">
-            <Icono nombre="cerrar" tam={22} />
-          </button>
-          <div className="cont-visor__media" style={{ "--tono": tonoDe(pieza.red || pieza.tipo) }}>
-            <Icono nombre={iconoDe(pieza.tipo)} tam={44} />
-            {pieza.formato && <span className="cont-visor__formato">{pieza.formato}</span>}
-          </div>
-          <div className="cont-visor__cuerpo">
-            <div className="pildoras">
-              {pieza.tipo && <span className="pildora">{pieza.tipo}</span>}
-              {pieza.red && <span className="pildora pildora--acento">{pieza.red}</span>}
-              {pieza.pilar && <span className="pildora">{pieza.pilar}</span>}
-            </div>
-            <h2 id="cont-visor-titulo">{pieza.titulo}</h2>
-            <p className="cont-visor__meta texto-suave">
-              {fecha && <span>{fecha}</span>}
-              {fecha && red && red.usuario && <span aria-hidden="true"> · </span>}
-              {red && red.usuario && <span>{red.usuario}</span>}
-            </p>
-            {pieza.resumen && <p className="cont-visor__resumen">{pieza.resumen}</p>}
-            {pieza.cuerpo.map((par, i) => <p key={i}>{par}</p>)}
-            {pieza.etiquetas.length > 0 && (
-              <ul className="cont-etiquetas">
-                {pieza.etiquetas.map((e, i) => <li key={i}>{e}</li>)}
-              </ul>
-            )}
-          </div>
-          <div className="cont-visor__nav">
-            <button type="button" className="btn btn--secundario btn--pequeno" disabled={!anterior} onClick={() => anterior && onIr(anterior)}>Anterior</button>
-            <button type="button" className="btn btn--secundario btn--pequeno" disabled={!siguiente} onClick={() => siguiente && onIr(siguiente)}>Siguiente</button>
-          </div>
-        </div>
+      <div className={"blog-portada" + (grande ? " blog-portada--grande" : "")} style={{ "--tono": c.tono }} aria-hidden="true">
+        {art.imagen
+          ? <img src={art.imagen} alt="" loading="lazy" />
+          : <Icono nombre={c.icono} tam={grande ? 64 : 44} />}
       </div>
     );
   }
 
-  /* ---------- Estrategia: objetivos, plataformas y medición (opcional, desde los datos) ---------- */
-  function Estrategia({ C }) {
-    const objetivos = Array.isArray(C.objetivos) ? C.objetivos : [];
-    const plataformas = Array.isArray(C.plataformas) ? C.plataformas : [];
-    const [activa, setActiva] = useState(0);
-    if (!objetivos.length && !plataformas.length) return null;
-    const p = plataformas[activa] || plataformas[0];
-
+  function Autor({ id, compacto }) {
+    const a = autor(id);
+    if (!a) return null;
     return (
-      <section className="seccion seccion--alt">
-        <div className="contenedor">
-          {objetivos.length > 0 && (
-            <React.Fragment>
-              <TituloSeccion
-                sobretitulo="Estrategia"
-                titulo="Para qué comunicamos"
-                texto="Tres objetivos de comunicación y cómo sabremos si los estamos cumpliendo."
-              />
-              <div className="rejilla rejilla--3 cont-objetivos">
-                {objetivos.map((o, i) => (
-                  <Reveal key={o.nombre} retraso={i * 100} className="tarjeta tarjeta--elevable cont-objetivo">
-                    <span className="cont-objetivo__num" aria-hidden="true">{"0" + (i + 1)}</span>
-                    <h3>{o.nombre}</h3>
-                    <p>{o.texto}</p>
-                    {o.medicion && (
-                      <p className="cont-objetivo__medicion texto-suave"><strong>Cómo lo medimos:</strong> {o.medicion}</p>
-                    )}
-                  </Reveal>
-                ))}
-              </div>
-            </React.Fragment>
-          )}
-
-          {plataformas.length > 0 && p && (
-            <Reveal className="cont-plataformas">
-              <h3 className="cont-plataformas__titulo">Un canal para cada público</h3>
-              <div className="cont-plataformas__tabs" role="tablist" aria-label="Plataformas del plan">
-                {plataformas.map((pl, i) => (
-                  <button key={pl.nombre} type="button" role="tab"
-                    id={"cont-plat-tab-" + i}
-                    aria-selected={i === activa}
-                    aria-controls="cont-plat-panel"
-                    className={"cont-chip" + (i === activa ? " cont-chip--activo" : "")}
-                    onClick={() => setActiva(i)}>
-                    {pl.nombre}
-                  </button>
-                ))}
-              </div>
-              <div className="tarjeta cont-plataformas__panel" role="tabpanel" id="cont-plat-panel"
-                aria-labelledby={"cont-plat-tab-" + activa} key={p.nombre}>
-                <dl>
-                  <div><dt>¿A quién se dirige?</dt><dd>{p.publico}</dd></div>
-                  <div><dt>¿Qué buscamos que hagan?</dt><dd>{p.accion}</dd></div>
-                  <div><dt>Sinergias con otros canales</dt><dd>{p.sinergias}</dd></div>
-                  <div><dt>¿Para qué sirve?</dt><dd>{p.objetivo}</dd></div>
-                </dl>
-              </div>
-            </Reveal>
-          )}
-        </div>
-      </section>
+      <span className={"blog-autor" + (compacto ? " blog-autor--compacto" : "")}>
+        <img src={a.foto} alt="" />
+        <span><strong>{a.nombre}</strong>{!compacto && <small>{a.tratamiento}</small>}</span>
+      </span>
     );
   }
 
-  /* ---------- Página ---------- */
-  function Contenidos() {
-    const C = SITE.contenidos || {};
-    const piezas = (Array.isArray(C.piezas) ? C.piezas : []).map(normalizar);
+  function Tarjeta({ art, i }) {
+    const c = categoria(art.categoria);
+    return (
+      <Reveal retraso={(i % 3) * 90} className="blog-tarjeta-caja">
+        <article className="blog-tarjeta" style={{ "--tono": c.tono }}>
+          <Portada art={art} />
+          <div className="blog-tarjeta__cuerpo">
+            <p className="blog-meta">
+              <span className="blog-cat">{c.nombre}</span>
+              <span>{art.lectura} min de lectura</span>
+            </p>
+            <h3><a href={enlace(art.id)} className="blog-tarjeta__enlace">{art.titulo}</a></h3>
+            <p className="texto-suave">{art.resumen}</p>
+            <div className="blog-tarjeta__pie">
+              <Autor id={art.autor} compacto />
+              <time dateTime={art.fecha}>{fecha(art.fecha, true)}</time>
+            </div>
+          </div>
+        </article>
+      </Reveal>
+    );
+  }
 
-    /* Opciones de filtro derivadas de los datos: primero el orden de C.pilares, luego los que solo aparezcan en piezas */
-    const pilaresEnPiezas = unicos(piezas.map((p) => p.pilar));
-    const pilares = unicos(aLista(C.pilares).filter((p) => pilaresEnPiezas.indexOf(p) !== -1).concat(pilaresEnPiezas));
-    const redes = unicos(piezas.map((p) => p.red));
-    const tipos = unicos(piezas.map((p) => p.tipo));
-
-    const [pilar, setPilar] = useState("");
-    const [red, setRed] = useState("");
-    const [orden, setOrden] = useState("plan");
-    const [abierta, setAbierta] = useState(null);
-
-    let visibles = piezas.filter((p) => (!pilar || p.pilar === pilar) && (!red || p.red === red));
-    if (orden === "recientes") {
-      visibles = visibles.slice().sort((a, b) => {
-        const ta = marcaTiempo(a.fecha);
-        const tb = marcaTiempo(b.fecha);
-        if (ta === null && tb === null) return a.orden - b.orden;
-        if (ta === null) return 1;
-        if (tb === null) return -1;
-        return tb - ta || a.orden - b.orden;
-      });
-    }
-
-    const indiceAbierta = abierta ? visibles.findIndex((p) => p.clave === abierta) : -1;
-    const piezaAbierta = indiceAbierta >= 0 ? visibles[indiceAbierta] : null;
-    const hayFiltros = !!(pilar || red);
-
-    function contar(campo, valor) {
-      return piezas.filter((p) => p[campo] === valor && (campo === "pilar" ? (!red || p.red === red) : (!pilar || p.pilar === pilar))).length;
-    }
-
-    const textoHero = texto(C.intro) || "Divulgamos sobre adicciones con rigor y sin estigma.";
-    const centro = texto(SITE.nombreCorto) || texto(SITE.nombre);
+  /* ---------- Listado ---------- */
+  function Listado() {
+    const [cat, setCat] = useState("");
+    const [busca, setBusca] = useState("");
+    const q = sinTildes(busca.trim());
+    const destacado = ARTS[0];
+    const filtrando = !!(cat || q);
+    const lista = ARTS.filter((a) => (!cat || a.categoria === cat) &&
+      (!q || sinTildes(a.titulo + " " + a.resumen + " " + categoria(a.categoria).nombre).indexOf(q) !== -1))
+      .filter((a) => filtrando || a !== destacado);
 
     return (
       <React.Fragment>
-        <PageHero sobretitulo="Contenidos" titulo="Divulgar también es cuidar" texto={textoHero}>
-          <ul className="cont-resumen" aria-label="Resumen del plan de contenidos">
-            <li><strong>{piezas.length}</strong> {piezas.length === 1 ? "pieza" : "piezas"}</li>
-            {pilares.length > 0 && <li><strong>{pilares.length}</strong> {pilares.length === 1 ? "pilar" : "pilares"}</li>}
-            {redes.length > 0 && <li><strong>{redes.length}</strong> {redes.length === 1 ? "canal" : "canales"}</li>}
-          </ul>
-        </PageHero>
+        <PageHero sobretitulo="Blog" titulo="Entender para poder ayudar" texto={B.intro} />
 
-        <Estrategia C={C} />
+        {destacado && (
+          <section className="seccion seccion--compacta">
+            <div className="contenedor">
+              <Reveal>
+                <a href={enlace(destacado.id)} className="blog-destacado" style={{ "--tono": categoria(destacado.categoria).tono }}>
+                  <Portada art={destacado} grande />
+                  <div className="blog-destacado__texto">
+                    <span className="pildora pildora--acento">Último artículo</span>
+                    <p className="blog-meta"><span className="blog-cat">{categoria(destacado.categoria).nombre}</span><span>{fecha(destacado.fecha)}</span></p>
+                    <h2>{destacado.titulo}</h2>
+                    <p>{destacado.resumen}</p>
+                    <span className="blog-leer">Leer artículo <Icono nombre="flecha" tam={18} /></span>
+                  </div>
+                </a>
+              </Reveal>
+            </div>
+          </section>
+        )}
 
         <section className="seccion">
           <div className="contenedor">
-            <TituloSeccion
-              sobretitulo="Plan de contenidos"
-              titulo="Lo que compartimos y dónde"
-              texto="Filtra por pilar temático o por red y pulsa cualquier publicación para leerla completa."
-            />
+            <div className="blog-filtros">
+              <div className="blog-chips" role="group" aria-label="Filtrar por categoría">
+                <button type="button" className={"cont-chip" + (!cat ? " cont-chip--activo" : "")} aria-pressed={!cat} onClick={() => setCat("")}>Todas</button>
+                {CATS.filter((c) => ARTS.some((a) => a.categoria === c.id)).map((c) => (
+                  <button key={c.id} type="button" className={"cont-chip" + (cat === c.id ? " cont-chip--activo" : "")} aria-pressed={cat === c.id} onClick={() => setCat(cat === c.id ? "" : c.id)}>
+                    {c.nombre}
+                  </button>
+                ))}
+              </div>
+              <label className="blog-buscar">
+                <span className="sr-only">Buscar en el blog</span>
+                <input type="search" placeholder="Buscar artículos…" value={busca} onChange={(e) => setBusca(e.target.value)} />
+              </label>
+            </div>
 
-            {piezas.length === 0 ? (
-              <Reveal className="cont-vacio tarjeta">
-                <h3>Estamos preparando los contenidos</h3>
-                <p className="texto-suave">Muy pronto publicaremos aquí nuestro plan de contenidos. Mientras tanto, puedes escribirnos si tienes dudas.</p>
-                <Boton a="#/contacto" variante="secundario">Ir a contacto</Boton>
-              </Reveal>
+            <p className="texto-suave blog-cuenta" aria-live="polite">
+              {filtrando ? (lista.length === 1 ? "1 artículo" : lista.length + " artículos") : "Más artículos"}
+            </p>
+
+            {lista.length === 0 ? (
+              <div className="tarjeta blog-vacio">
+                <h3>No hay artículos con esa búsqueda</h3>
+                <button type="button" className="btn btn--secundario btn--pequeno" onClick={() => { setCat(""); setBusca(""); }}>Ver todos</button>
+              </div>
             ) : (
-              <React.Fragment>
-                <div className="cont-filtros">
-                  {pilares.length > 0 && (
-                    <div className="cont-grupo">
-                      <p className="cont-grupo__titulo" id="cont-f-pilar">Pilar</p>
-                      <div className="cont-chips" role="group" aria-labelledby="cont-f-pilar">
-                        <button type="button" className={"cont-chip" + (!pilar ? " cont-chip--activo" : "")} aria-pressed={!pilar} onClick={() => setPilar("")}>
-                          Todos
-                        </button>
-                        {pilares.map((p) => (
-                          <button key={p} type="button" className={"cont-chip" + (pilar === p ? " cont-chip--activo" : "")} aria-pressed={pilar === p} onClick={() => setPilar(pilar === p ? "" : p)}>
-                            {p} <span className="cont-chip__n">{contar("pilar", p)}</span>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                  {redes.length > 0 && (
-                    <div className="cont-grupo">
-                      <p className="cont-grupo__titulo" id="cont-f-red">Red</p>
-                      <div className="cont-chips" role="group" aria-labelledby="cont-f-red">
-                        <button type="button" className={"cont-chip" + (!red ? " cont-chip--activo" : "")} aria-pressed={!red} onClick={() => setRed("")}>
-                          Todas
-                        </button>
-                        {redes.map((r) => (
-                          <button key={r} type="button" className={"cont-chip" + (red === r ? " cont-chip--activo" : "")} aria-pressed={red === r} style={{ "--tono": tonoDe(r) }} onClick={() => setRed(red === r ? "" : r)}>
-                            <span className="cont-chip__punto" aria-hidden="true"></span>
-                            {r} <span className="cont-chip__n">{contar("red", r)}</span>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                <div className="cont-barra">
-                  <p className="texto-suave" aria-live="polite">
-                    {visibles.length === 1 ? "1 publicación" : visibles.length + " publicaciones"}
-                    {hayFiltros && (
-                      <button type="button" className="cont-limpiar" onClick={() => { setPilar(""); setRed(""); }}>Quitar filtros</button>
-                    )}
-                  </p>
-                  <div className="cont-orden" role="group" aria-label="Ordenar publicaciones">
-                    <button type="button" className={"cont-orden__op" + (orden === "plan" ? " cont-orden__op--activo" : "")} aria-pressed={orden === "plan"} onClick={() => setOrden("plan")}>Orden del plan</button>
-                    <button type="button" className={"cont-orden__op" + (orden === "recientes" ? " cont-orden__op--activo" : "")} aria-pressed={orden === "recientes"} onClick={() => setOrden("recientes")}>Más recientes</button>
-                  </div>
-                </div>
-
-                {visibles.length === 0 ? (
-                  <div className="cont-vacio tarjeta">
-                    <h3>Ninguna publicación con esos filtros</h3>
-                    <p className="texto-suave">Prueba con otra combinación de pilar y red.</p>
-                    <button type="button" className="btn btn--secundario btn--pequeno" onClick={() => { setPilar(""); setRed(""); }}>Quitar filtros</button>
-                  </div>
-                ) : (
-                  <ul className="cont-rejilla">
-                    {visibles.map((p, i) => {
-                      const infoRed = datosRed(p.red);
-                      return (
-                        <li key={p.clave}>
-                          <Reveal retraso={(i % 3) * 80} className="cont-reveal">
-                            <article className="cont-post" style={{ "--tono": tonoDe(p.red || p.tipo) }}>
-                              <header className="cont-post__cabecera">
-                                <span className="cont-avatar" aria-hidden="true">{inicialesCentro()}</span>
-                                <span className="cont-post__quien">
-                                  <strong>{centro}</strong>
-                                  <small>{[p.red, infoRed && infoRed.usuario].filter(Boolean).join(" · ") || p.tipo}</small>
-                                </span>
-                                {p.tipo && <span className="pildora cont-post__tipo">{p.tipo}</span>}
-                              </header>
-                              <div className="cont-post__media" aria-hidden="true">
-                                <Icono nombre={iconoDe(p.tipo)} tam={38} />
-                                {p.formato && <span className="cont-post__formato">{p.formato}</span>}
-                              </div>
-                              <div className="cont-post__cuerpo">
-                                {(p.fecha || p.pilar) && (
-                                  <p className="cont-post__meta">
-                                    {p.fecha && <time dateTime={p.fecha}>{formatearFecha(p.fecha)}</time>}
-                                    {p.fecha && p.pilar && <span aria-hidden="true"> · </span>}
-                                    {p.pilar && <span>{p.pilar}</span>}
-                                  </p>
-                                )}
-                                <h3 className="cont-post__titulo">
-                                  <button type="button" className="cont-post__abrir" aria-haspopup="dialog" onClick={() => setAbierta(p.clave)}>{p.titulo}</button>
-                                </h3>
-                                {p.resumen && <p className="cont-post__resumen">{p.resumen}</p>}
-                                {p.etiquetas.length > 0 && (
-                                  <ul className="cont-etiquetas">
-                                    {p.etiquetas.map((e, k) => <li key={k}>{e}</li>)}
-                                  </ul>
-                                )}
-                                <span className="cont-post__mas" aria-hidden="true">
-                                  {p.cuerpo.length > 0 ? "Leer completa" : "Ver ampliada"}
-                                  <Icono nombre="flecha" tam={16} />
-                                </span>
-                              </div>
-                            </article>
-                          </Reveal>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-
-                {tipos.length > 0 && (
-                  <p className="cont-tipos texto-suave">
-                    Formatos del plan: {tipos.join(", ")}.
-                  </p>
-                )}
-              </React.Fragment>
+              <div className="blog-rejilla">
+                {lista.map((a, i) => <Tarjeta key={a.id} art={a} i={i} />)}
+              </div>
             )}
           </div>
         </section>
-
-        {piezaAbierta && ReactDOM.createPortal(
-          <Visor
-            pieza={piezaAbierta}
-            anterior={indiceAbierta > 0 ? visibles[indiceAbierta - 1].clave : null}
-            siguiente={indiceAbierta < visibles.length - 1 ? visibles[indiceAbierta + 1].clave : null}
-            onCerrar={() => setAbierta(null)}
-            onIr={(clave) => setAbierta(clave)}
-          />,
-          document.body
-        )}
-
-        {aLista(C.fuentes).length > 0 && (
-          <div className="contenedor cont-fuentes texto-suave">
-            <h2 className="cont-plataformas__titulo">Fuentes</h2>
-            <ul>
-              {aLista(C.fuentes).map((f) => <li key={f}>{f}</li>)}
-            </ul>
-          </div>
-        )}
-
         <BandaCita />
       </React.Fragment>
     );
   }
 
-  window.Pages["contenidos"] = Contenidos;
+  /* ---------- Artículo ---------- */
+  function Bloque({ b }) {
+    if (b.h) return <h2>{b.h}</h2>;
+    if (b.lista) return <ul>{b.lista.map((x, i) => <li key={i}>{x}</li>)}</ul>;
+    if (b.cita) return <blockquote className="blog-cita">{b.cita}</blockquote>;
+    if (b.consejo) return <aside className="blog-consejo"><Icono nombre="hoja" tam={22} /><p>{b.consejo}</p></aside>;
+    return <p>{b.p}</p>;
+  }
+
+  function Articulo({ art }) {
+    const c = categoria(art.categoria);
+    const a = autor(art.autor);
+    const i = ARTS.indexOf(art);
+    const relacionados = ARTS.filter((x) => x !== art && x.categoria === art.categoria)
+      .concat(ARTS.filter((x) => x !== art && x.categoria !== art.categoria)).slice(0, 3);
+
+    /* setTimeout: el efecto de App (título por ruta) se ejecuta después que este */
+    useEffect(() => {
+      const t = setTimeout(() => { document.title = art.titulo + " · Blog · " + SITE.nombre; }, 0);
+      return () => { clearTimeout(t); document.title = "Blog · " + SITE.nombre; };
+    }, [art]);
+
+    return (
+      <React.Fragment>
+        <article className="blog-articulo" style={{ "--tono": c.tono }}>
+          <header className="blog-articulo__cabecera">
+            <div className="contenedor contenedor--estrecho">
+              <a href="#/blog" className="blog-volver"><span aria-hidden="true">←</span> Volver al blog</a>
+              <p className="blog-meta"><span className="blog-cat">{c.nombre}</span><span>{art.lectura} min de lectura</span><span>Para: {art.publico}</span></p>
+              <h1>{art.titulo}</h1>
+              <p className="blog-articulo__entradilla">{art.resumen}</p>
+              <div className="blog-articulo__firma">
+                <Autor id={art.autor} />
+                <time dateTime={art.fecha}>{fecha(art.fecha)}</time>
+              </div>
+            </div>
+          </header>
+
+          <div className="contenedor contenedor--estrecho">
+            <Portada art={art} grande />
+            <div className="blog-texto">
+              {(art.cuerpo || []).map((b, k) => <Bloque key={k} b={b} />)}
+            </div>
+
+            {art.difusion && art.difusion.length > 0 && (
+              <div className="blog-difusion">
+                <h2>Este tema también en nuestras redes</h2>
+                <ul>{art.difusion.map((d) => <li key={d}>{d}</li>)}</ul>
+              </div>
+            )}
+
+            {art.fuentes && art.fuentes.length > 0 && (
+              <div className="blog-fuentes texto-suave">
+                <h2>Fuentes</h2>
+                <ul>{art.fuentes.map((f) => <li key={f}>{f}</li>)}</ul>
+              </div>
+            )}
+
+            {a && (
+              <div className="tarjeta blog-bio">
+                <img src={a.foto} alt={a.nombre} />
+                <div>
+                  <p className="blog-bio__titulo">Escrito por <strong>{a.nombre}</strong></p>
+                  <p className="texto-suave">{a.tratamiento} · {a.area}</p>
+                  <a href="#/quienes-somos">Conoce al equipo</a>
+                </div>
+              </div>
+            )}
+
+            <p className="blog-aviso texto-suave">Este artículo es divulgativo y no sustituye una valoración profesional. Ante una urgencia, llama al 112.</p>
+
+            <nav className="blog-nav" aria-label="Más artículos">
+              {ARTS[i + 1] ? <a href={enlace(ARTS[i + 1].id)} className="blog-nav__op"><small>Anterior</small>{ARTS[i + 1].titulo}</a> : <span />}
+              {ARTS[i - 1] ? <a href={enlace(ARTS[i - 1].id)} className="blog-nav__op blog-nav__op--sig"><small>Siguiente</small>{ARTS[i - 1].titulo}</a> : <span />}
+            </nav>
+          </div>
+        </article>
+
+        <section className="seccion seccion--alt">
+          <div className="contenedor">
+            <h2 className="blog-relacionados__titulo">Sigue leyendo</h2>
+            <div className="blog-rejilla">
+              {relacionados.map((r, k) => <Tarjeta key={r.id} art={r} i={k} />)}
+            </div>
+            <div className="inicio-seccion__pie"><Boton a="#/blog" variante="secundario">Ver todos los artículos</Boton></div>
+          </div>
+        </section>
+        <BandaCita />
+      </React.Fragment>
+    );
+  }
+
+  function Blog() {
+    const id = useArticulo();
+    const art = id ? ARTS.find((a) => a.id === id) : null;
+    if (id && !art) {
+      return (
+        <PageHero sobretitulo="Blog" titulo="No encontramos ese artículo" texto="Puede que el enlace haya cambiado.">
+          <Boton a="#/blog">Ir al blog</Boton>
+        </PageHero>
+      );
+    }
+    return art ? <Articulo art={art} /> : <Listado />;
+  }
+
+  /* La antigua sección «Contenidos» redirige al blog */
+  function RedirigeBlog() {
+    useEffect(() => { window.location.replace("#/blog"); }, []);
+    return null;
+  }
+
+  window.UI.blogRecientes = (n) => ARTS.slice(0, n);
+  window.UI.blogCategoria = categoria;
+  window.UI.blogEnlace = enlace;
+  window.Pages["blog"] = Blog;
+  window.Pages["contenidos"] = RedirigeBlog;
 })();
